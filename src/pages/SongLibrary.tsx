@@ -5,7 +5,6 @@ import {
   Badge,
   Box,
   Button,
-  Dialog,
   Flex,
   Heading,
   HStack,
@@ -18,17 +17,21 @@ import {
   VStack,
 } from "@chakra-ui/react"; // ui framework
 import { LuEllipsis, LuEye, LuPencil, LuTrash2 } from "react-icons/lu"; // icons for the menu options
+// Dedicated dialog components for management of songs
+import SongDetailsDialog from "../components/SongDetailsDialog";
+import AddSongDialog from "../components/AddSongDialog";
+import { difficultyColor } from "../constants/song";
 
 export default function SongLibrary() {
   // useState vars: live realtime-reflecting variables on the page
-  const [songs] = useState<Song[]>(mockSongs);
+  const [songs, setSongs] = useState<Song[]>(mockSongs);
   const [search, setSearch] = useState("");
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   // trigger function when [songs, search] variables change (for the search functionality )
   const filteredSongs = useMemo(() => {
     const query = search.toLowerCase().trim();
-
     return songs.filter((song) =>
       [song.title, song.artist, song.key, song.difficulty, ...song.instruments]
         .join(" ")
@@ -37,15 +40,8 @@ export default function SongLibrary() {
     );
   }, [songs, search]);
 
-  // color codes
-  const difficultyColor = {
-    Beginner: "green",
-    Intermediate: "yellow",
-    Advanced: "red",
-  } as const;
-
-  // reset selection
-  const closeDetails = () => setSelectedSong(null);
+  // modify the local state collection of songs
+  const addSong = (song: Song) => setSongs((previous) => [...previous, song]);
 
   return (
     <Box p={{ base: 4, md: 8 }}>
@@ -57,21 +53,27 @@ export default function SongLibrary() {
           gap={3}
         >
           <Box>
-            <Heading size="2xl">Song Library</Heading>
+            <Flex>
+              <Heading size="2xl">Song Library</Heading>
+              <Badge
+                colorPalette="purple"
+                px={3}
+                py={2}
+                mx={4}
+                borderRadius="md"
+                fontSize="sm"
+              >
+                {filteredSongs.length} songs
+              </Badge>
+            </Flex>
             <Text color="fg.muted" mt={2}>
               Manage your band's music collection.
             </Text>
           </Box>
 
-          <Badge
-            colorPalette="purple"
-            px={3}
-            py={2}
-            borderRadius="md"
-            fontSize="sm"
-          >
-            {filteredSongs.length} songs
-          </Badge>
+          <Button colorPalette="purple" onClick={() => setIsAddOpen(true)}>
+            + Add Song
+          </Button>
         </Flex>
 
         <Box maxW="450px">
@@ -110,7 +112,6 @@ export default function SongLibrary() {
               {filteredSongs.map((song) => (
                 <Table.Row key={song.id}>
                   <Table.Cell fontWeight="semibold">{song.title}</Table.Cell>
-
                   <Table.Cell>{song.artist}</Table.Cell>
                   <Table.Cell>{song.key}</Table.Cell>
                   <Table.Cell>{song.bpm}</Table.Cell>
@@ -187,115 +188,15 @@ export default function SongLibrary() {
         </Box>
       </VStack>
 
-      <Dialog.Root
-        open={selectedSong !== null}
-        onOpenChange={(details) => {
-          if (!details.open) closeDetails();
-        }}
-        size="lg"
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              {selectedSong && (
-                <>
-                  <Dialog.Header>
-                    <Box>
-                      <Dialog.Title fontSize="xl">
-                        {selectedSong.title}
-                      </Dialog.Title>
-                      <Text color="fg.muted" fontSize="sm" mt={1}>
-                        {selectedSong.artist}
-                      </Text>
-                    </Box>
-                  </Dialog.Header>
-
-                  <Dialog.Body>
-                    <VStack align="stretch" gap={5}>
-                      <HStack gap={3}>
-                        <Box flex="1" p={3} bg="bg.subtle" borderRadius="md">
-                          <Text color="fg.muted" fontSize="xs">
-                            KEY
-                          </Text>
-                          <Heading size="lg">{selectedSong.key}</Heading>
-                        </Box>
-
-                        <Box flex="1" p={3} bg="bg.subtle" borderRadius="md">
-                          <Text color="fg.muted" fontSize="xs">
-                            BPM
-                          </Text>
-                          <Heading size="lg">{selectedSong.bpm}</Heading>
-                        </Box>
-
-                        <Box flex="1" p={3} bg="bg.subtle" borderRadius="md">
-                          <Text color="fg.muted" fontSize="xs">
-                            DIFFICULTY
-                          </Text>
-                          <Badge
-                            mt={2}
-                            colorPalette={
-                              difficultyColor[selectedSong.difficulty]
-                            }
-                          >
-                            {selectedSong.difficulty}
-                          </Badge>
-                        </Box>
-                      </HStack>
-
-                      <Box>
-                        <Text fontWeight="semibold" mb={2}>
-                          Instruments
-                        </Text>
-                        <HStack gap={2} flexWrap="wrap">
-                          {selectedSong.instruments.map((instrument) => (
-                            <Badge
-                              key={instrument}
-                              colorPalette="purple"
-                              variant="subtle"
-                              px={2}
-                              py={1}
-                            >
-                              {instrument}
-                            </Badge>
-                          ))}
-                        </HStack>
-                      </Box>
-
-                      <Box>
-                        <Text fontWeight="semibold" mb={2}>
-                          Notes
-                        </Text>
-                        <Box p={3} bg="bg.subtle" borderRadius="md" minH="70px">
-                          <Text color="fg.muted">
-                            {selectedSong.notes || "No notes added."}
-                          </Text>
-                        </Box>
-                      </Box>
-
-                      <Box>
-                        <Text fontSize="xs" color="fg.muted">
-                          Created: {selectedSong.createdAt.toLocaleDateString()}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted">
-                          Last updated:{" "}
-                          {selectedSong.updatedAt.toLocaleDateString()}
-                        </Text>
-                      </Box>
-                    </VStack>
-                  </Dialog.Body>
-
-                  <Dialog.Footer>
-                    <Button variant="outline" onClick={closeDetails}>
-                      Close
-                    </Button>
-                  </Dialog.Footer>
-                </>
-              )}
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
+      <SongDetailsDialog
+        song={selectedSong}
+        onClose={() => setSelectedSong(null)}
+      />
+      <AddSongDialog
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onAdd={addSong}
+      />
     </Box>
   );
 }
