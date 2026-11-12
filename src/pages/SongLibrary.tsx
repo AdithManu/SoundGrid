@@ -19,9 +19,9 @@ import {
 import { LuEllipsis, LuEye, LuPencil, LuTrash2 } from "react-icons/lu"; // icons for the menu options
 // Dedicated dialog components for management of songs
 import SongDetailsDialog from "../components/SongDetailsDialog";
-import AddSongDialog from "../components/AddSongDialog";
 import { difficultyColor } from "../constants/song";
 import DeleteSongDialog from "../components/DeleteSongDialog";
+import SongFormDialog from "../components/SongFormDialog";
 
 export default function SongLibrary() {
   // useState vars: live realtime-reflecting variables on the page
@@ -30,6 +30,7 @@ export default function SongLibrary() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [songToDelete, setSongToDelete] = useState<Song | null>(null);
+  const [songToEdit, setSongToEdit] = useState<Song | null>(null);
 
   // delete song func for global scope (delete by id/uuid)
   const deleteSong = (id: string) =>
@@ -46,8 +47,27 @@ export default function SongLibrary() {
     );
   }, [songs, search]);
 
-  // modify the local state collection of songs
-  const addSong = (song: Song) => setSongs((previous) => [...previous, song]);
+  // multi handling save func for add/edit song changes
+  const saveSong = (song: Song) => {
+    if (songs.some((s) => s.id === song.id)) {
+      setSongs((previous) =>
+        previous.map((s) => (s.id === song.id ? song : s)),
+      );
+    } else {
+      setSongs((previous) => [...previous, song]);
+    }
+  };
+
+  // Helpers
+  const openAdd = () => {
+    setSongToEdit(null);
+    setIsAddOpen(true);
+  };
+
+  const openEdit = (song: Song) => {
+    setSongToEdit(song);
+    setIsAddOpen(true);
+  };
 
   return (
     <Box p={{ base: 4, md: 8 }}>
@@ -77,7 +97,7 @@ export default function SongLibrary() {
             </Text>
           </Box>
 
-          <Button colorPalette="purple" onClick={() => setIsAddOpen(true)}>
+          <Button colorPalette="purple" onClick={openAdd}>
             + Add Song
           </Button>
         </Flex>
@@ -160,7 +180,10 @@ export default function SongLibrary() {
                               <LuEye />
                               View details
                             </Menu.Item>
-                            <Menu.Item value="edit">
+                            <Menu.Item
+                              value="edit"
+                              onClick={() => openEdit(song)}
+                            >
                               <LuPencil />
                               Edit song
                             </Menu.Item>
@@ -199,10 +222,11 @@ export default function SongLibrary() {
         song={selectedSong}
         onClose={() => setSelectedSong(null)}
       />
-      <AddSongDialog
+      <SongFormDialog
         open={isAddOpen}
+        song={songToEdit}
         onClose={() => setIsAddOpen(false)}
-        onAdd={addSong}
+        onSave={saveSong}
       />
       <DeleteSongDialog
         song={songToDelete}

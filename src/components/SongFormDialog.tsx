@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Dialog,
@@ -15,8 +15,9 @@ import { difficultyOptions } from "../constants/song";
 
 type Props = {
   open: boolean;
+  song: Song | null; // multi handling condition: null = adding, Song = editing
   onClose: () => void;
-  onAdd: (song: Song) => void;
+  onSave: (song: Song) => void;
 }; // component func type declaration
 
 const emptyForm = {
@@ -29,20 +30,32 @@ const emptyForm = {
   notes: "",
 }; // placeholders states for new song details/fields
 
-export default function AddSongDialog({ open, onClose, onAdd }: Props) {
+const toForm = (song: Song) => ({
+  title: song.title,
+  artist: song.artist,
+  key: song.key,
+  bpm: String(song.bpm),
+  difficulty: song.difficulty,
+  instruments: song.instruments.join(", "),
+  notes: song.notes.join("\n"),
+}); // form values for editing - transforming from <Song> -> string
+
+export default function SongFormDialog({ open, song, onClose, onSave }: Props) {
   // realtime state variables in UI rendering
   const [form, setForm] = useState(emptyForm);
   const contentRef = useRef<HTMLDivElement>(null);
   const isValid = form.title.trim() && form.artist.trim();
 
-  // add new song func
+  // useEffect for when song is dialog modal component loaded
+  useEffect(() => {
+    if (open) setForm(song ? toForm(song) : emptyForm);
+  }, [open, song]);
+
+  // handle Submit func for add/edit menus
   const handleSubmit = () => {
     if (!isValid) return;
     const now = new Date();
-
-    // inherit the add function passed from params
-    onAdd({
-      id: crypto.randomUUID(), // uuid for song id
+    const fields = {
       title: form.title.trim(),
       artist: form.artist.trim(),
       key: form.key.trim(),
@@ -55,11 +68,19 @@ export default function AddSongDialog({ open, onClose, onAdd }: Props) {
       notes: form.notes
         .split("\n")
         .map((n) => n.trim())
-        .filter(Boolean), // split notes by newline character for multiple points (and strip extra whitespace)
-      createdAt: now,
-      updatedAt: now,
-    });
-    setForm(emptyForm);
+        .filter(Boolean),
+    }; // transform data
+
+    if (song) {
+      onSave({ ...song, ...fields, updatedAt: now });
+    } else {
+      onSave({
+        id: crypto.randomUUID(),
+        ...fields,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
     onClose();
   };
 
@@ -76,7 +97,7 @@ export default function AddSongDialog({ open, onClose, onAdd }: Props) {
         <Dialog.Positioner>
           <Dialog.Content ref={contentRef}>
             <Dialog.Header>
-              <Dialog.Title>Add a Song</Dialog.Title>
+              <Dialog.Title>{song ? "Edit Song" : "Add a Song"}</Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
@@ -198,7 +219,7 @@ export default function AddSongDialog({ open, onClose, onAdd }: Props) {
                 onClick={handleSubmit}
                 disabled={!isValid}
               >
-                Add Song
+                {song ? "Save Changes" : "Add Song"}
               </Button>
             </Dialog.Footer>
           </Dialog.Content>
