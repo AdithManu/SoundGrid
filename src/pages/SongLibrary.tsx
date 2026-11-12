@@ -21,6 +21,7 @@ import { LuEllipsis, LuEye, LuPencil, LuTrash2 } from "react-icons/lu"; // icons
 import SongDetailsDialog from "../components/SongDetailsDialog";
 import AddSongDialog from "../components/AddSongDialog";
 import { difficultyColor } from "../constants/song";
+import DeleteSongDialog from "../components/DeleteSongDialog";
 
 export default function SongLibrary() {
   // useState vars: live realtime-reflecting variables on the page
@@ -28,6 +29,11 @@ export default function SongLibrary() {
   const [search, setSearch] = useState("");
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [songToDelete, setSongToDelete] = useState<Song | null>(null);
+
+  // delete song func for global scope (delete by id/uuid)
+  const deleteSong = (id: string) =>
+    setSongs((previous) => previous.filter((song) => song.id !== id));
 
   // trigger function when [songs, search] variables change (for the search functionality )
   const filteredSongs = useMemo(() => {
@@ -162,6 +168,7 @@ export default function SongLibrary() {
                               value="delete"
                               color="red.500"
                               _hover={{ bg: "red.subtle" }}
+                              onClick={() => setSongToDelete(song)}
                             >
                               <LuTrash2 />
                               Delete song
@@ -196,6 +203,11 @@ export default function SongLibrary() {
         open={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onAdd={addSong}
+      />
+      <DeleteSongDialog
+        song={songToDelete}
+        onClose={() => setSongToDelete(null)}
+        onDelete={deleteSong}
       />
     </Box>
   );

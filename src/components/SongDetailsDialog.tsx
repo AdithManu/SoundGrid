@@ -15,7 +15,7 @@ import { difficultyColor } from "../constants/song";
 type Props = {
   song: Song | null;
   onClose: () => void;
-};
+}; // component func type declaration
 
 export default function SongDetailsDialog({ song, onClose }: Props) {
   return (
