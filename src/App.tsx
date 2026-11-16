@@ -3,18 +3,24 @@ import React from "react";
 import Navbar from "./components/Navbar";
 import SongLibrary from "./pages/SongLibrary";
 import Playlists from "./pages/Playlists";
+import { AuthProvider } from "./context/AuthContext"; // auth global context
+import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
     <div>
       {/* ROuter handler */}
       <BrowserRouter> 
-        <Navbar />
-        <Routes>
-          <Route path="/library" element={<SongLibrary />} />
-          <Route path="/playlists" element={<Playlists />} />
-          <Route path="*" element={<Navigate to="/library" replace />} /> {/* Navigate to song library if on home (/ page) */}
-        </Routes>
+        <AuthProvider>
+          <Navbar />
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/library" element={<ProtectedRoute><SongLibrary /></ProtectedRoute>} />
+            <Route path="/playlists" element={<ProtectedRoute><Playlists /></ProtectedRoute>} />
+            <Route path="*" element={<Navigate to="/library" replace />} /> {/* Navigate to song library if on home (/ page) */}
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </div>
   );
