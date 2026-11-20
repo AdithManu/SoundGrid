@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { mockSongs } from "../data/mockSongs"; // mock data for testing atm
+import { useMemo, useState, useEffect } from "react";
 import type { Song } from "../types/Song";
 import {
   Badge,
@@ -22,19 +21,25 @@ import SongDetailsDialog from "../components/SongDetailsDialog";
 import { difficultyColor } from "../constants/song";
 import DeleteSongDialog from "../components/DeleteSongDialog";
 import SongFormDialog from "../components/SongFormDialog";
+import { useAuth } from "../context/AuthContext";
+import { deleteSong, saveSong, subscribeToSongs } from "../services/songs";
 
 export default function SongLibrary() {
   // useState vars: live realtime-reflecting variables on the page
-  const [songs, setSongs] = useState<Song[]>(mockSongs);
+  const { user } = useAuth();
+  const [songs, setSongs] = useState<Song[]>([]);
+
   const [search, setSearch] = useState("");
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [songToDelete, setSongToDelete] = useState<Song | null>(null);
   const [songToEdit, setSongToEdit] = useState<Song | null>(null);
 
-  // delete song func for global scope (delete by id/uuid)
-  const deleteSong = (id: string) =>
-    setSongs((previous) => previous.filter((song) => song.id !== id));
+  // connect to db if user exists (authenticated)
+  useEffect(() => {
+    if (!user) return;
+    return subscribeToSongs(user.uid, setSongs);
+  }, [user]);
 
   // trigger function when [songs, search] variables change (for the search functionality )
   const filteredSongs = useMemo(() => {
@@ -47,15 +52,13 @@ export default function SongLibrary() {
     );
   }, [songs, search]);
 
-  // multi handling save func for add/edit song changes
-  const saveSong = (song: Song) => {
-    if (songs.some((s) => s.id === song.id)) {
-      setSongs((previous) =>
-        previous.map((s) => (s.id === song.id ? song : s)),
-      );
-    } else {
-      setSongs((previous) => [...previous, song]);
-    }
+  // database operations
+  const handleSave = (song: Song) => {
+    if (user) saveSong(user.uid, song);
+  };
+
+  const handleDelete = (id: string) => {
+    if (user) deleteSong(user.uid, id);
   };
 
   // Helpers
@@ -226,12 +229,12 @@ export default function SongLibrary() {
         open={isAddOpen}
         song={songToEdit}
         onClose={() => setIsAddOpen(false)}
-        onSave={saveSong}
+        onSave={handleSave}
       />
       <DeleteSongDialog
         song={songToDelete}
         onClose={() => setSongToDelete(null)}
-        onDelete={deleteSong}
+        onDelete={handleDelete}
       />
     </Box>
   );
