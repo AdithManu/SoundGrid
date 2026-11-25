@@ -27,6 +27,7 @@ import {
 import { difficultyColor } from "../constants/song";
 import type { Song } from "../types/Song";
 import type { Playlist } from "../types/Playlist";
+import { toaster } from "../components/ui/toaster";
 
 export default function Playlists() {
   // useState vars: live realtime-reflecting variables on the page
@@ -68,18 +69,48 @@ export default function Playlists() {
     [songs, selected],
   );
 
-  // playlist handling helpers
+  // playlist handling helpers (with toast)
   const handleCreate = async () => {
     if (!user || !newName.trim()) return;
-    const id = await createPlaylist(user.uid, newName.trim());
-    setSelectedId(id);
-    setNewName("");
+
+    const promise = createPlaylist(user.uid, newName.trim());
+    toaster.promise(promise, {
+      loading: { title: "Creating playlist..." },
+      success: { title: "Playlist created" },
+      error: { title: "Couldn't create playlist" },
+    });
+
+    try {
+      setSelectedId(await promise);
+      setNewName("");
+    } catch {
+      // toast already shows the error
+    }
   };
 
   const handleDeletePlaylist = () => {
     if (!user || !selected) return;
-    deletePlaylist(user.uid, selected.id);
     setSelectedId(null);
+
+    toaster.promise(deletePlaylist(user.uid, selected.id), {
+      loading: { title: "Deleting playlist..." },
+      success: { title: "Playlist deleted" },
+      error: { title: "Couldn't delete playlist" },
+    });
+  };
+
+  const handleAddSong = (songId: string) => {
+    if (!user || !selected) return;
+    addSongToPlaylist(user.uid, selected.id, songId).catch(() =>
+      toaster.error({ title: "Couldn't add song" }),
+    );
+  };
+
+  const handleRemoveSong = (songId: string) => {
+    if (!user || !selected) return;
+    removeSongFromPlaylist(user.uid, selected.id, songId).catch(() =>
+      toaster.error({ title: "Couldn't remove song" }),
+    );
   };
 
   return (
@@ -171,10 +202,7 @@ export default function Playlists() {
                 collection={availableSongs}
                 value={[]}
                 disabled={availableSongs.items.length === 0}
-                onValueChange={(details) => {
-                  if (user)
-                    addSongToPlaylist(user.uid, selected.id, details.value[0]);
-                }}
+                onValueChange={(details) => handleAddSong(details.value[0])}
               >
                 <Select.Control>
                   <Select.Trigger>
@@ -226,14 +254,7 @@ export default function Playlists() {
                       aria-label={`Remove ${song.title}`}
                       size="xs"
                       variant="ghost"
-                      onClick={() => {
-                        if (user)
-                          removeSongFromPlaylist(
-                            user.uid,
-                            selected.id,
-                            song.id,
-                          );
-                      }}
+                      onClick={() => handleRemoveSong(song.id)}
                     >
                       <LuX />
                     </IconButton>

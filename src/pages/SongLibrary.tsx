@@ -23,6 +23,7 @@ import DeleteSongDialog from "../components/DeleteSongDialog";
 import SongFormDialog from "../components/SongFormDialog";
 import { useAuth } from "../context/AuthContext";
 import { deleteSong, saveSong, subscribeToSongs } from "../services/songs";
+import { toaster } from "../components/ui/toaster";
 
 export default function SongLibrary() {
   // useState vars: live realtime-reflecting variables on the page
@@ -52,13 +53,26 @@ export default function SongLibrary() {
     );
   }, [songs, search]);
 
-  // database operations
+  // database operations (with toast)
   const handleSave = (song: Song) => {
-    if (user) saveSong(user.uid, song);
+    if (!user) return;
+    const isEdit = songs.some((s) => s.id === song.id);
+
+    toaster.promise(saveSong(user.uid, song), {
+      loading: { title: "Saving song..." },
+      success: { title: isEdit ? "Song updated" : "Song added" },
+      error: { title: "Couldn't save song" },
+    });
   };
 
   const handleDelete = (id: string) => {
-    if (user) deleteSong(user.uid, id);
+    if (!user) return;
+
+    toaster.promise(deleteSong(user.uid, id), {
+      loading: { title: "Deleting song..." },
+      success: { title: "Song deleted" },
+      error: { title: "Couldn't delete song" },
+    });
   };
 
   // Helpers
