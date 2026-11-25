@@ -1,7 +1,6 @@
 import {
   arrayRemove,
   collection,
-  deleteDoc,
   doc,
   getDocs,
   onSnapshot,
