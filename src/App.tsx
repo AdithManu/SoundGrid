@@ -6,6 +6,7 @@ import Playlists from "./pages/Playlists";
 import { AuthProvider } from "./context/AuthContext"; // auth global context
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Events from "./pages/Events";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/library" element={<ProtectedRoute><SongLibrary /></ProtectedRoute>} />
             <Route path="/playlists" element={<ProtectedRoute><Playlists /></ProtectedRoute>} />
+            <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/library" replace />} /> {/* Navigate to song library if on home (/ page) */}
           </Routes>
           <Toaster />

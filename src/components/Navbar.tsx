@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 const links = [
   { to: "/library", label: "Library" },
   { to: "/playlists", label: "Playlists" },
+  { to: "/events", label: "Calendar" },
 ]; // webpage links
 
 export default function Navbar() {
