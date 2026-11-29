@@ -81,6 +81,7 @@ SoundGrid/
 │   ├── index.css
 │   └── main.tsx       Entry point
 ├── .firebaserc
+├── Dockerfile
 ├── firebase.json
 ├── eslint.config.js
 ├── index.html
@@ -159,6 +160,21 @@ npm run dev
 ```
 
 Then open the URL shown in your terminal, usually `http://localhost:5173/`
+
+### Optional: Running with Docker
+
+The Dockerfile runs the Vite dev server. If you're using your own Firebase credentialsd, update the `.env` file from Firebase Setup first, then build the image:
+
+```bash
+docker build -t soundgrid-dev .
+```
+
+Run it:
+
+```bash
+docker run -p 5173:5173 soundgrid-dev
+```
+Open `http://localhost:5173`.
 
 ### Deployment
 
