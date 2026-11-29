@@ -4,6 +4,8 @@ A web based platform application for musicians to organize their songs, manage s
 
 **Live site:** https://soundgrid-app.web.app
 
+**SoundGrid demo video:** https://youtu.be/3yPLr7dc8Ag
+
 ## About the Project
 
 Musicians often struggle to coordinate jam sessions, organize gig setlists, and keep track of songs, including their tunings, tempos, arrangements, and individual parts. Currently, most musicians use applications such as spreadsheets, messaging apps, and separate music applications, making collaboration unnecessarily difficult.
@@ -37,7 +39,6 @@ SoundGrid aims to solve this problem by incorporating these features into a sing
 | React Router            | Website navigation                        |
 | Git & GitHub            | Version control and repository management |
 
-
 ## Database Schema
 
 Each user's data is stored under their user ID in Firebase Firestore:
@@ -51,10 +52,9 @@ users/{uid}/
 
 Security policy only allow a signed-in user to read and write their own data
 
-
 ## Project Structure
 
-```text
+````text
 ## Project Structure
 
 ```text
@@ -92,7 +92,7 @@ SoundGrid/
 ├── tsconfig.app.json
 ├── tsconfig.node.json
 └── vite.config.ts
-```
+````
 
 ## Getting Started
 
@@ -112,7 +112,6 @@ git clone https://github.com/AdithManu/SoundGrid
 cd SoundGrid
 npm install
 ```
-
 
 > `.env` is NOT in `.gitignore` and should generally never be committed, but I am making the exception for this project as it's a non-billable project and so that the TA can successfully test the app without actually needing valid firebase credentials on their own (it's free btw)
 
@@ -152,7 +151,6 @@ service cloud.firestore {
 
 These rules ensure each user can only read and write their own songs, playlists, and events
 
-
 ### Running Locally
 
 ```bash
@@ -174,6 +172,7 @@ Run it:
 ```bash
 docker run -p 5173:5173 soundgrid-dev
 ```
+
 Open `http://localhost:5173`.
 
 ### Deployment
